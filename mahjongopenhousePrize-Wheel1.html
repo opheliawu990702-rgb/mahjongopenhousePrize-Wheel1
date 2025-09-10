@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mahjong Society Lucky Wheel</title>
+    <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=ZCOOL+QingKe+HuangYou&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'ZCOOL QingKe HuangYou', cursive;
+            background: linear-gradient(135deg, #d4af37 0%, #c0a080 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            color: #8B0000;
+        }
+        
+        .container {
+            max-width: 900px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(139, 0, 0, 0.4);
+            padding: 30px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            border: 8px solid #8B0000;
+        }
+        
+        .header {
+            margin-bottom: 30px;
+            position: relative;
+        }
+        
+        .header h1 {
+            font-family: 'Ma Shan Zheng', cursive;
+            font-size: 3.5rem;
+            color: #8B0000;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+            margin-bottom: 10px;
+        }
+        
+        .header h2 {
+            font-size: 1.8rem;
+            color: #2F4F4F;
+            margin-bottom: 20px;
+        }
+        
+        .header::after {
+            content: "";
+            display: block;
+            width: 80%;
+            height: 3px;
+            background: linear-gradient(to right, transparent, #8B0000, transparent);
+            margin: 15px auto;
+        }
+        
+        .wheel-container {
+            position: relative;
+            width: 400px;
+            height: 400px;
+            margin: 0 auto 40px;
+        }
+        
+        .wheel {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            position: relative;
+            overflow: hidden;
+            transition: transform 3s cubic-bezier(0.17, 0.67, 0.83, 0.67);
+            transform: rotate(0deg);
+            box-shadow: 0 0 0 10px #d4af37, 0 0 20px rgba(0, 0, 0, 0.5);
+            background: #8B0000;
+        }
+        
+        .section {
+            position: absolute;
+            width: 50%;
+            height: 50%;
+            transform-origin: bottom right;
+            left: 0;
+            top: 0;
+            text-align: center;
+            padding-top: 30px;
+            font-weight: bold;
+            font-size: 1.4rem;
+            color: #2F4F4F;
+            clip-path: polygon(0 0, 100% 0, 100% 100%);
+        }
+        
+        .section:nth-child(odd) {
+            background: #F8F8FF; /* Off-white for no prize */
+        }
+        
+        .section:nth-child(even) {
+            background: #90EE90; /* Light green for prize */
+        }
+        
+        .section-text {
+            transform: rotate(45deg);
+            position: absolute;
+            left: 60px;
+            top: 65px;
+            width: 100px;
+            text-align: center;
+        }
+        
+        .spin-button {
+            background: linear-gradient(135deg, #8B0000 0%, #FF0000 100%);
+            color: white;
+            border: none;
+            padding: 18px 40px;
+            font-size: 1.5rem;
+            border-radius: 50px;
+            cursor: pointer;
+            font-family: 'ZCOOL QingKe HuangYou', cursive;
+            box-shadow: 0 5px 15px rgba(139, 0, 0, 0.4);
+            transition: all 0.3s;
+            margin-top: 20px;
+        }
+        
+        .spin-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(139, 0, 0, 0.6);
+        }
+        
+        .spin-button:active {
+            transform: translateY(1px);
+        }
+        
+        .pointer {
+            position: absolute;
+            top: -30px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 30px;
+            height: 60px;
+            z-index: 10;
+        }
+        
+        .pointer::before {
+            content: "";
+            position: absolute;
+            width: 0;
+            height: 0;
+            border-left: 15px solid transparent;
+            border-right: 15px solid transparent;
+            border-top: 40px solid #d4af37;
+        }
+        
+        .mahjong-decoration {
+            position: absolute;
+            font-size: 3.5rem;
+            opacity: 0.8;
+            z-index: 5;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+        
+        .decoration-1 { top: 30px; left: 50px; transform: rotate(-15deg); }
+        .decoration-2 { top: 30px; right: 50px; transform: rotate(15deg); }
+        .decoration-3 { bottom: 30px; left: 50px; transform: rotate(15deg); }
+        .decoration-4 { bottom: 30px; right: 50px; transform: rotate(-15deg); }
+        
+        .result {
+            margin-top: 30px;
+            font-size: 1.8rem;
+            min-height: 60px;
+            color: #8B0000;
+            font-weight: bold;
+        }
+        
+        .instructions {
+            margin-top: 30px;
+            background: rgba(139, 0, 0, 0.1);
+            padding: 15px;
+            border-radius: 10px;
+            font-size: 1.2rem;
+        }
+        
+        .footer {
+            margin-top: 30px;
+            font-size: 1rem;
+            color: #2F4F4F;
+        }
+        
+        @media (max-width: 600px) {
+            .wheel-container {
+                width: 300px;
+                height: 300px;
+            }
+            
+            .header h1 {
+                font-size: 2.5rem;
+            }
+            
+            .section-text {
+                left: 45px;
+                top: 50px;
+            }
+            
+            .mahjong-decoration {
+                font-size: 2.5rem;
+            }
+            
+            .decoration-1 { top: 20px; left: 30px; }
+            .decoration-2 { top: 20px; right: 30px; }
+            .decoration-3 { bottom: 20px; left: 30px; }
+            .decoration-4 { bottom: 20px; right: 30px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Mahjong Society</h1>
+            <h2>Try Your Luck!</h2>
+        </div>
+        
+        <div class="mahjong-decoration decoration-1">🀀</div> <!-- East Wind -->
+        <div class="mahjong-decoration decoration-2">🀅</div> <!-- Green Dragon (Fa) -->
+        <div class="mahjong-decoration decoration-3">🀆</div> <!-- White Dragon -->
+        <div class="mahjong-decoration decoration-4">🀄</div> <!-- Red Dragon (Zhong) -->
+        
+        <div class="wheel-container">
+            <div class="pointer"></div>
+            <div class="wheel" id="wheel">
+                <!-- Wheel sections will be generated by JavaScript -->
+            </div>
+        </div>
+        
+        <button class="spin-button" id="spin-button">SPIN THE WHEEL</button>
+        
+        <div class="result" id="result">Spin the wheel to try your luck!</div>
+        
+        <div class="instructions">
+            <p>Click the SPIN button and see if luck is on your side today!</p>
+            <p>Only "You Win!" and "Winner!" are prize sections.</p>
+        </div>
+        
+        <div class="footer">
+            <p>© 2023 Mahjong Society | May the Tiles Be Ever in Your Favor</p>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const wheel = document.getElementById('wheel');
+            const spinButton = document.getElementById('spin-button');
+            const result = document.getElementById('result');
+            
+            // Create wheel sections - only "You Win!" and "Winner!" are prizes
+            const sections = [
+                { text: "Good Luck!", isPrize: false },
+                { text: "Try Again", isPrize: false },
+                { text: "You Win!", isPrize: true },
+                { text: "Next Time", isPrize: false },
+                { text: "Nice Try", isPrize: false },
+                { text: "So Close", isPrize: false },
+                { text: "Winner!", isPrize: true },
+                { text: "Almost", isPrize: false }
+            ];
+            
+            // Generate wheel sections
+            sections.forEach((section, index) => {
+                const angle = (360 / sections.length) * index;
+                const el = document.createElement('div');
+                el.className = 'section';
+                el.style.transform = `rotate(${angle}deg)`;
+                
+                const textEl = document.createElement('div');
+                textEl.className = 'section-text';
+                textEl.textContent = section.text;
+                
+                el.appendChild(textEl);
+                wheel.appendChild(el);
+            });
+            
+            let isSpinning = false;
+            let currentRotation = 0;
+            
+            spinButton.addEventListener('click', () => {
+                if (isSpinning) return;
+                
+                isSpinning = true;
+                result.textContent = "Spinning...";
+                
+                // Always rotate 3 full rotations (1080 degrees) plus a random angle
+                const randomAngle = Math.floor(Math.random() * 360);
+                const totalRotation = 1080 + randomAngle;
+                
+                // Update current rotation for next spin
+                currentRotation += totalRotation;
+                
+                // Apply the rotation with CSS transition
+                wheel.style.transition = 'transform 3s cubic-bezier(0.17, 0.67, 0.83, 0.67)';
+                wheel.style.transform = `rotate(${currentRotation}deg)`;
+                
+                // Calculate result after 3 seconds
+                setTimeout(() => {
+                    // Calculate which section the pointer is pointing to
+                    // The pointer is at the top (0 degrees), so we need to adjust for the wheel rotation
+                    const normalizedAngle = currentRotation % 360;
+                    const sectionSize = 360 / sections.length;
+                    
+                    // Calculate the index (0-7) of the winning section
+                    // We subtract from 8 because the wheel rotates clockwise but our sections are defined counterclockwise
+                    const sectionIndex = (8 - Math.floor(normalizedAngle / sectionSize)) % 8;
+                    const winningSection = sections[sectionIndex];
+                    
+                    if (winningSection.isPrize) {
+                        result.innerHTML = "Congratulations! You've won a prize!<br>Please see a club officer to claim your reward.";
+                    } else {
+                        result.innerHTML = "Thanks for trying!<br>Better luck next time!";
+                    }
+                    
+                    isSpinning = false;
+                }, 3000);
+            });
+        });
+    </script>
+</body>
+</html>
